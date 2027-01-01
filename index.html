@@ -1,3 +1,5 @@
+---
+---
 <!doctype html>
 <html lang="en">
 <head>
@@ -60,6 +62,10 @@ h1{margin:0;font-size:clamp(28px,9vw,44px);line-height:1.05;font-weight:800;lett
 @media (max-height:760px){.wrap{padding:20px 18px calc(18px + env(safe-area-inset-bottom))}.head{margin-bottom:14px}.kicker{margin-bottom:6px;font-size:10px}.rule{margin-top:11px;width:38px}h1{font-size:clamp(26px,8.6vw,36px)}.btn{min-height:54px;padding:8px 14px 8px 10px;gap:12px}.ico{flex-basis:38px;width:38px;height:38px;border-radius:11px}.ico svg{width:20px;height:20px}.txt b{font-size:16.5px}.links{gap:8px}.shade{background:radial-gradient(130% 70% at 50% 108%,rgba(5,5,9,.96) 0%,rgba(5,5,9,.68) 52%,rgba(5,5,9,0) 82%),linear-gradient(180deg,rgba(5,5,9,.5) 0%,rgba(5,5,9,.08) 16%,rgba(5,5,9,0) 30%,rgba(5,5,9,.62) 48%,rgba(5,5,9,.94) 76%,#050509 100%)}}
 @media (min-width:700px) and (min-height:600px){html{background:radial-gradient(60% 80% at 50% 38%,#19141d 0%,#07070b 72%) no-repeat #07070b}.stage{left:50%;right:auto;transform:translateX(-50%);width:min(100vw,calc(100svh * .5625));box-shadow:0 0 0 1px rgba(255,255,255,.07),0 0 90px rgba(0,0,0,.85)}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
+.reels{max-width:480px;margin:0 auto;padding:28px 20px calc(48px + env(safe-area-inset-bottom));text-align:right;font-family:Tahoma,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.reels-heading{text-align:center;margin:0 0 24px}.reels-kicker{margin:0 0 8px;color:#e7c37c;font:600 10px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.32em}.reels h2{margin:0;color:#fff;font-size:27px;line-height:1.45}.reels-heading:after{content:"";display:block;width:38px;height:2px;margin:12px auto 0;border-radius:2px;background:linear-gradient(90deg,#f3d79b,#c99a4a);box-shadow:0 0 14px rgba(231,195,124,.4)}
+.reel-groups{display:grid;gap:12px}.reel-group{padding:16px;border:1px solid rgba(231,195,124,.2);border-radius:18px;background:rgba(11,11,17,.83);box-shadow:0 10px 28px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.07)}.reel-label{display:flex;align-items:center;gap:13px}.reel-number{color:#d9b978;font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.08em;border-left:1px solid rgba(231,195,124,.35);padding-left:13px}.reel-title{margin:0;color:#f4dba5;font-size:17px;line-height:1.6}.reel-subtitle{margin:2px 0 0;color:rgba(255,255,255,.68);font-size:12px;line-height:1.7}.reel-empty{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:11px 12px;border:1px dashed rgba(231,195,124,.22);border-radius:12px;color:rgba(255,255,255,.62);font-size:12px}.reel-empty svg{width:18px;height:18px;color:#c99a4a;flex:none}
+.reel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.reel-grid:not(:empty){margin-top:12px}.reel-media{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#050509;border:1px solid rgba(255,255,255,.12)}video.reel-media{object-fit:contain}
 </style>
 </head>
 <body>
@@ -107,5 +113,16 @@ h1{margin:0;font-size:clamp(28px,9vw,44px);line-height:1.05;font-weight:800;lett
 
   </nav>
 </main>
+<section class="reels" dir="rtl" lang="fa" aria-labelledby="reels-heading">
+  <header class="reels-heading"><p class="reels-kicker" dir="ltr">REELS</p><h2 id="reels-heading">ریلزها</h2></header>
+  {% assign categories = 'ghabe-man|قابِ من|عکس‌ها و فیلم‌های چهره خودت|01;labkhandestan|لبخندستان|طنزها و لحظه‌های خنده‌دار|02;khalvat-e-jan|خلوتِ جان|عاشقانه‌ها و عارفانه‌ها|03' | split: ';' %}
+  <div class="reel-groups">{% for category in categories %}{% assign parts = category | split: '|' %}{% capture folder %}/reels/{{ parts[0] }}/{% endcapture %}
+    <section class="reel-group" aria-labelledby="reel-{{ parts[0] }}">
+      <div class="reel-label"><span class="reel-number" dir="ltr">{{ parts[3] }}</span><div><h3 class="reel-title" id="reel-{{ parts[0] }}">{{ parts[1] }}</h3><p class="reel-subtitle">{{ parts[2] }}</p></div></div>
+      <div class="reel-grid">{% assign has_media = false %}{% for file in site.static_files %}{% assign ext = file.extname | downcase %}{% if file.path contains folder %}{% if ext == '.mp4' %}{% assign has_media = true %}<video class="reel-media" controls preload="none" playsinline aria-label="ویدیو در {{ parts[1] | escape }}"><source src="{{ file.path | relative_url | uri_escape | escape }}" type="video/mp4">مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.</video>{% elsif ext == '.jpg' or ext == '.jpeg' or ext == '.png' or ext == '.webp' %}{% assign has_media = true %}<img class="reel-media" src="{{ file.path | relative_url | uri_escape | escape }}" loading="lazy" decoding="async" alt="عکس در {{ parts[1] | escape }}">{% endif %}{% endif %}{% endfor %}</div>
+      {% unless has_media %}<p class="reel-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="m10 8 6 4-6 4z"/></svg>هنوز عکس یا ویدیویی اضافه نشده</p>{% endunless %}
+    </section>{% endfor %}
+  </div>
+</section>
 </body>
 </html>
