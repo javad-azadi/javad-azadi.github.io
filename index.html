@@ -143,24 +143,8 @@ h1{margin:0;font-size:clamp(28px,9vw,44px);line-height:1.05;font-weight:800;lett
   const imageExt = /\.(jpe?g|png|webp)$/i;
   const videoExt = /\.mp4$/i;
   const siteBase = location.protocol === 'file:' ? 'https://javad-azadi.github.io/' : new URL('./', location.href).href;
-  const cacheKey = 'javad-reels-tree-v1';
-
-  async function getTree() {
-    try {
-      const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
-      if (cached && Date.now() - cached.time < 60000 && Array.isArray(cached.paths)) return cached.paths;
-    } catch (_) {}
-    const response = await fetch('https://api.github.com/repos/javad-azadi/javad-azadi.github.io/git/trees/main?recursive=1', {
-      headers: { Accept: 'application/vnd.github+json' }
-    });
-    if (!response.ok) throw new Error('GitHub API ' + response.status);
-    const data = await response.json();
-    if (!Array.isArray(data.tree)) throw new Error('Unexpected GitHub response');
-    const paths = data.tree.filter(item => item.type === 'blob').map(item => item.path);
-    try { sessionStorage.setItem(cacheKey, JSON.stringify({ time: Date.now(), paths })); } catch (_) {}
-    return paths;
-  }
-
+  const reelFiles = ["reels/ghabe-man/01-dumbbell-reel.jpg", "reels/ghabe-man/01-dumbbell-reel.mp4", "reels/ghabe-man/02-frame.jpg", "reels/ghabe-man/02-frame.mp4", "reels/zizigolo/zizigolo.jpg", "reels/zizigolo/zizigolo.mp4"];
+  async function getTree() { return reelFiles; }
   function makeMedia(path, title, posterPath) {
     const toUrl = p => new URL(p.split('/').map(encodeURIComponent).join('/'), siteBase).href;
     const url = toUrl(path);
