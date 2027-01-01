@@ -1,1 +1,0 @@
-# javad-azadi.github.io
